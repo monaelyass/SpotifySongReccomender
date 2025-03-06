@@ -10,8 +10,13 @@ columns = ["artists", "track_name", "danceability", "energy", "speechiness",
 #Create a new dataframe only with chosen columns
 df_selected = df[columns].copy()
 
-#Normalize tempo
-df_selected["tempo"] = df_selected["tempo"] / 243
+
+numerical_cols = ["danceability", "energy", "speechiness",
+                  "acousticness", "instrumentalness", "liveness", "valence", "tempo"]
+
+#Using min-max scaling normalize numerical varibles to range from 0-1
+df_selected[numerical_cols] = (df_selected[numerical_cols] - df_selected[numerical_cols].min()) / \
+                              (df_selected[numerical_cols].max() - df_selected[numerical_cols].min())
 
 #Remove any missing values
 df_selected = df_selected.dropna()
