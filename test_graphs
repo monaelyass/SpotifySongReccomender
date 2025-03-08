@@ -12,9 +12,18 @@
 import NetworkX as nx 
 import matplotlib.pyplot as plt 
 
-# Creating basic graphs 
+# Creating basic graphs -> 4 Main Categories 
 
-# Empty graph, no vertices or edges
+# Undirected graph
 graph_one = nx.Graph()
 
+# Directed graph -> This means to create a graph where an edge from vertex A to vertex B is not necessarily bidirectional 
+graph_two = nx.DiGraph()
+
+# Undirected multi graph and directed and multi graph-> Allowing multiple edges between nodes 
+graph_three = nx.MultiGraph()
+graph_four = nx.DiMultiGraph()
+
+# Adding edges 
+graph_one.add_edge
 
