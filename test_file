@@ -1,1 +1,20 @@
-# Testing (Rebecca) 
+# Exploring and testing fundamnentals of NetworkX (Rebecca Tian) 
+# March 7 2025 
+# Citations to add to project 2 final report
+# - https://www.youtube.com/watch?v=VetBkjcm9Go 
+# - https://networkx.org/documentation/stable/tutorial.html
+
+#IMPORTANT:                                             
+- must install the following libaries to run this file 
+# install NetworkX
+# install matplotlib 
+
+import NetworkX as nx 
+import matplotlib.pyplot as plt 
+
+# Creating basic graphs 
+
+# Empty graph, no vertices or edges
+graph_one = nx.Graph()
+
+
