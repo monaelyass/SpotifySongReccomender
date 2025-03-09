@@ -36,9 +36,6 @@ def dot_product(genre: str):
     # Save the dot product matrix to the specified path
     np.savetxt(dot_product_path, dot_product_matrix, delimiter=",")
 
-genre = 'hip-hop'
-dot_product(genre)
-
 # TO DO: Make a version of this function which returns a dictionary of { (SongA: SongB): similarityscore } rather than
 # creating a file
 
