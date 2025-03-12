@@ -113,3 +113,27 @@ class MusicGraph:
                     graph_nx.add_edge(vertex.item, neighbor.item, weight=weight)
 
         return graph_nx
+        
+        def generate_playlist(self, start_song: str, length: int = 10) -> list[str]:
+        """Generate a playlist of given length using random walk starting from start_song.
+
+                Preconditions:
+                    - start_song is in graph
+                    - length >= 1
+                """
+        if start_song not in self._vertices:
+            raise ValueError("Start song not found in graph.")
+
+        current_vertex = self._vertices[start_song]
+        playlist = [current_vertex.item]  # Start playlist with starting song
+
+        for _ in range(length - 1):  # We already added the first song
+            if not current_vertex.neighbours:
+                break  # Stop if no neighbors to move to (dead end)
+
+            # Pick a random neighbor (optionally, you could weigh by similarity score)
+            next_vertex = random.choice(list(current_vertex.neighbours.keys()))
+            playlist.append(next_vertex.item)
+            current_vertex = next_vertex  # Move to next song
+
+        return playlist
