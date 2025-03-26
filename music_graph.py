@@ -3,6 +3,8 @@ from typing import Any, Dict
 import networkx as nx
 
 #I used ex3_part2.py for reference
+#This file is Copyright (c) 2025 CSC111 Teaching Team
+
 class _Vertex:
     """A vertex in a music graph, used to represent a song.
 
