@@ -48,7 +48,7 @@ class MusicRecommender:
             if row["track_name"] == song_name and row["artists"] == song_artist:
                 print(row["track_genre"])
                 return row["track_genre"]
-        raise ValueError("Song not found in dataset.")
+        return None
 
 
 
@@ -88,6 +88,8 @@ class MusicRecommender:
         Get song recommendations based on a given song and artist
         """
         genre = self.find_song_genre(song_name, song_artist)
+        if genre == None:
+            return "Invalid Song Input"
 
         genre_graph = self.create_genre_graph(genre)
 
