@@ -69,7 +69,7 @@ class MusicRecommenderApp(tk.Tk):
         threading.Thread(target=self.generate_recommendations, args=(progress_bar,)).start()
 
     def generate_recommendations(self, progress_bar):
-        time.sleep(2)  
+        time.sleep(2)
 
         recommendations = self.recommender.get_recommendations(self.song_name, self.artist_name)
 
@@ -78,6 +78,14 @@ class MusicRecommenderApp(tk.Tk):
 
     def show_recommendations_page(self, recommendations):
         self.clear_screen()
+
+        if recommendations == "Invalid Song Input":
+            label = tk.Label(self, text="Invalid Song Input. Please try again.", font=("Arial", 14), fg="red", bg="gray15")
+            label.pack(pady=20)
+
+            retry_button = tk.Button(self, text="Try Again", command=self.show_song_input_page, font=("Arial", 14), bg="gray", fg="#1DB954")
+            retry_button.pack(pady=20)
+            return
 
         label = tk.Label(self, text="TOP 5 SONGS", font=("Arial", 18), fg="#1DB954", bg="gray15")
         label.pack(pady=20)
