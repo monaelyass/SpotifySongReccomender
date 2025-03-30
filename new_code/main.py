@@ -9,8 +9,8 @@ class MusicRecommender:
     A class to manage music recommendations based on genre and song similarity.
 
     Instance Attributes:
-        - df (pd.DataFrame): The original dataset of songs
-        - normalized_df (pd.DataFrame): Normalized version of the dataset
+        - df: The original dataset of songs
+        - normalized_df: Normalized version of the dataset
     """
 
     def __init__(self, dataset: str):
@@ -65,10 +65,7 @@ class MusicRecommender:
                      "acousticness", "instrumentalness",
                      "liveness", "valence", "tempo"]].values
 
-            g.add_vertex(
-                item=row["track_name"],
-                values=v
-            )
+            g.add_vertex(row["track_name"], v)
 
         songs = genre_songs["track_name"].tolist()
 

@@ -84,8 +84,8 @@ class MusicGraph:
         else:
             raise ValueError("One or both songs not found in graph.")
 
-    def recommend_songs(self, song: Any, limit: int = 5) -> list[str]:
-        """Recommend up to <limit> songs similar to the given song.
+    def recommend_songs(self, song: Any, limit: int = 5) -> list[_Vertex]:
+        """Recommend 5 songs similar to the given song.
 
         Returns a list of song titles sorted in descending order of similarity.
         """
