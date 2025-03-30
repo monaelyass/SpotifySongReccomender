@@ -106,13 +106,11 @@ if __name__ == "__main__":
     genre = recommender.find_song_genre(user_song, user_artist)
     if genre is not None:
         genre_graph = recommender.create_genre_graph(genre)
-
-        # Step 1: Convert to NetworkX and print nodes/edges
         nx_graph = genre_graph.to_networkx()
+        
         print("Nodes:", list(nx_graph.nodes))
         print("Edges:", list(nx_graph.edges))
-
-        # Step 2: Show the graph visualization
+        
         genre_graph.show_graph()
 
 
