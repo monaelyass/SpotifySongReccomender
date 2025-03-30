@@ -138,6 +138,7 @@ class MusicRecommenderApp(tk.Tk):
         label = tk.Label(frame2, text="SONG SIMILARITY GRAPH", font=("Impact", 60), fg="#62c21f", bg="black")
         label.pack(pady=(90, 30))
 
+        self.recommender.music_graph.show_graph()
 
 
 if __name__ == "__main__":
