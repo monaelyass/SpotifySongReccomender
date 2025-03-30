@@ -125,11 +125,7 @@ class MusicRecommenderApp(tk.Tk):
             song_label = tk.Label(frame1, text=f"{i}. {song}", font=("Arial", 30), fg="white", bg="black")
             song_label.pack(pady=(20,0))
 
-
-
-# in progress - frame to display graph to user
     def show_similarity_graph(self):
-        # TODO: finish this and make it generate the similariy graph of the song
 
         frame2 = tk.Frame(self, background='black', height=950, width=1600/2-40, borderwidth=10, border= 6)
         frame2.pack(side='right', padx=(12,25))
