@@ -3,7 +3,7 @@ from typing import Any, Dict
 import networkx as nx
 from numpy.random import random
 import numpy as np
-
+import matplotlib.pyplot as plt
 
 # I used ex3_part2.py for reference
 class _Vertex:
