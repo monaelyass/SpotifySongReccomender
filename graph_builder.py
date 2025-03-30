@@ -26,7 +26,6 @@ THRESHOLD = 0.5  # Similarity threshold to create edges
 
 
 # ----------- Graph Building Process -----------
-
 for genre_file in os.listdir(genre_folder):
     if genre_file.endswith(".csv"):
         genre_name = genre_file.replace(".csv", "")

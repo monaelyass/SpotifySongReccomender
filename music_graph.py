@@ -16,11 +16,30 @@ class _Vertex:
         - self not in self.neighbours
     """
     item: Any
+    danceability: float
+    energy: float
+    speechiness: float
+    acousticness: float
+    instrumentalness: float
+    liveness: float
+    valence: float
+    tempo: float
+    vector: list
     neighbours: dict[_Vertex, float]
 
-    def __init__(self, item: Any) -> None:
+    def __init__(self, item: Any, danceability, energy, speechiness, acousticness, instrumentalness, liveness,
+                 valence, tempo, vector) -> None:
         """Initialize a new song vertex."""
         self.item = item
+        self.danceability = danceability
+        self.energy = energy
+        self.speechiness = speechiness
+        self.acousticness = acousticness
+        self.instrumentalness = instrumentalness
+        self.liveness = liveness
+        self.valence = valence
+        self.tempo = tempo
+        self.vector = vector
         self.neighbours = {}
 
     def add_edge(self, other: _Vertex, weight: float) -> None:
@@ -47,13 +66,15 @@ class MusicGraph:
         """Initialize an empty music graph."""
         self._vertices = {}
 
-    def add_vertex(self, item: Any) -> None:
+    def add_vertex(self, item: Any, danceability, energy, speechiness, acousticness, instrumentalness, liveness,
+                 valence, tempo, vertex) -> None:
         """Add a song vertex to the graph.
 
         Do nothing if the song is already present.
         """
         if item not in self._vertices:
-            self._vertices[item] = _Vertex(item)
+            self._vertices[item] = _Vertex(item, danceability, energy, speechiness, acousticness, instrumentalness, liveness,
+                 valence, tempo, vertex)
 
     def add_edge(self, item1: Any, item2: Any, weight: float) -> None:
         """Add a weighted edge (similarity score) between two songs.
@@ -116,13 +137,15 @@ class MusicGraph:
 
         return graph_nx
         
-        def generate_playlist(self, start_song: str, length: int = 10) -> list[str]:
-        """Generate a playlist of given length using random walk starting from start_song.
+    def generate_playlist(self, start_song: str, length: int = 10) -> list[str]:
+        """
+            Generate a playlist of given length using random walk starting from start_song.
 
-                Preconditions:
-                    - start_song is in graph
-                    - length >= 1
-                """
+            Preconditions:
+                - start_song is in graph
+                - length >= 1
+        """
+
         if start_song not in self._vertices:
             raise ValueError("Start song not found in graph.")
 
