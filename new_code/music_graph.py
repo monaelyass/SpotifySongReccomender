@@ -121,3 +121,12 @@ class MusicGraph:
                     graph_nx.add_edge(vertex.item, neighbor.item, weight=weight)
 
         return graph_nx
+
+    def show_graph(self, max_vertices: int = 5000) -> None:
+        """Display the song similarity graph using NetworkX and Matplotlib."""
+        nx_graph = self.to_networkx(max_vertices)
+
+        plt.figure(figsize=(10, 6))
+        nx.draw(nx_graph, with_labels=True, node_color="lightblue", edge_color="gray",
+                node_size=3000, font_size=10)
+        plt.show()
