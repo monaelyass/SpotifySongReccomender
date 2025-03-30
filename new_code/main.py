@@ -102,15 +102,16 @@ if __name__ == "__main__":
     user_artist = input("Enter the artist: ")
     print(recommender.get_recommendations(user_song, user_artist))
 
-    # How to visualize genre graphs with the last 2 functions 
-    genre = recommender.find_song_genre(user_song, user_artist)
     if genre is not None:
         genre_graph = recommender.create_genre_graph(genre)
         nx_graph = genre_graph.to_networkx()
-        
+
         print("Nodes:", list(nx_graph.nodes))
         print("Edges:", list(nx_graph.edges))
-        
+
         genre_graph.show_graph()
+        
+    else:
+        raise ValueError("Song not found in dataset")
 
 
