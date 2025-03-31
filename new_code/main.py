@@ -16,9 +16,6 @@ class MusicRecommender:
     def __init__(self, dataset: str):
         """
         Initialize the music recommender with a dataset.
-
-        Args:
-            dataset_path (str): Path to the CSV file containing music data
         """
         self.df = pd.read_csv(dataset)
 
