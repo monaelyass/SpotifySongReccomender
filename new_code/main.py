@@ -56,44 +56,70 @@ class MusicRecommenderApp(tk.Tk):
         for widget in self.winfo_children():
             widget.destroy()
 
-    def show_front_page(self) -> None:
-        """Display the front page of the application."""
-        self.clear_screen()
-        tk.Label(self, text="Spotify Music Recommender", font=("Impact", 80), fg="#62c21f", bg="black").pack(pady=100)
-        tk.Button(self, text="Click to Start!", font=("Arial", 40), command=self.show_song_input_page).pack(pady=50)
 
-    def show_song_input_page(self) -> None:
-        """Display input prompt for the song name."""
+    def show_front_page(self):
+
         self.clear_screen()
-        tk.Label(self, text="Input Your Song", font=("Arial", 40), fg="white", bg="black").pack(pady=100)
-        self.song_entry = tk.Entry(self, font=("Arial", 30), bg="gray20", fg="white")
+        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady = 10)
+        frame.pack(pady=(10, 10))
+
+        title = tk.Label(self, text="Spotify Music Recommender", font=("Impact", 80, 'bold'), fg="#62c21f", bg='black', anchor=tk.CENTER)
+        title.pack(pady=(250,0))
+
+        start_button = tk.Button(self, text="Click to Start!", command=self.show_song_input_page, font=("Arial", 40, 'bold'))
+        start_button.pack(pady=(100,0))
+
+        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady = 10)
+        frame.pack(padx=10, pady=190)
+
+    def show_song_input_page(self):
+        self.clear_screen()
+
+        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady = 10)
+        frame.pack(padx=10, pady=10)
+
+        label = tk.Label(self, text="Input Your Song", font=("Arial", 40), fg="white", bg="black", borderwidth=10)
+        label.pack(pady=(300,0))
+
+        self.song_entry = tk.Entry(self, font=("Arial", 30), bg="gray20", fg="white", relief="solid", bd=2, insertbackground="white")
         self.song_entry.pack(pady=10)
-        self.song_entry.focus()
-        tk.Button(self, text="Next", font=("Arial", 20), command=self.show_artist_input_page).pack(pady=20)
+        self.song_entry.focus_set()
 
-    def show_artist_input_page(self) -> None:
-        """Display input prompt for the artist name."""
+        submit_button = tk.Button(self, text="Next", command=self.show_artist_input_page, font=("Arial", 20), bg="gray", fg="#1DB954")
+        submit_button.pack(pady=20)
+
+
+    def show_artist_input_page(self):
+
         self.song_name = self.song_entry.get()
         self.clear_screen()
-        tk.Label(self, text="Input Your Artist", font=("Arial", 40), fg="white", bg="black").pack(pady=100)
-        self.artist_entry = tk.Entry(self, font=("Arial", 30), bg="gray20", fg="white")
+
+        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady = 10)
+        frame.pack(padx=10, pady=10)
+
+        label = tk.Label(self, text="Input Your Artist", font=("Arial", 40), fg="white", bg="black", borderwidth=10)
+        label.pack(pady=(300,0))
+
+        self.artist_entry = tk.Entry(self, font=("Arial", 30), bg="gray20", fg="white", relief="solid", bd=2, insertbackground="white")
         self.artist_entry.pack(pady=10)
-        self.artist_entry.focus()
-        tk.Button(self, text="Generate", font=("Arial", 20), command=self.show_loading_page).pack(pady=20)
+        self.artist_entry.focus_set()
+
+        submit_button = tk.Button(self, text="Generate", command=self.show_loading_page, font=("Arial", 20), bg="gray", fg="#1DB954")
+        submit_button.pack(pady=20)
+
 
     def show_loading_page(self) -> None:
         """Display a loading page while recommendations are being generated."""
         self.artist_name = self.artist_entry.get()
         self.clear_screen()
         self.progress_bar = ttk.Progressbar(self, orient="horizontal", length=500, mode="indeterminate")
-        self.progress_bar.pack(pady=350)
+        self.progress_bar.pack(pady=(350, 0))
         self.progress_bar.start()
-        tk.Label(self, text="Generating...", font=("Arial", 40), fg="#1DB954", bg="black").pack(pady=10)
+        tk.Label(self, text="Generating...", font=("Arial", 40), fg="#1DB954", bg="black").pack(pady=30)
         threading.Thread(target=self.generate_recommendations).start()
 
     def generate_recommendations(self) -> None:
         """Generate music recommendations in a separate thread."""
-        time.sleep(1)
         recs = self.recommender.get_recommendations(self.song_name, self.artist_name)
         graph = self.recommender.music_graph
         self.after(0, lambda: self.set_and_show_graph(graph, self.song_name, recs))
