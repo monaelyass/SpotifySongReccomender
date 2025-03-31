@@ -1,132 +1,160 @@
+"""music_graph.py
+
+This module defines the music graph structure for representing songs and their similarities.
+This module includes the _Vertex and MusicGraph classes, which enable graph construction, similarity computation,
+as well as the visualization of song relationships based on musical features.
+"""
+
 from __future__ import annotations
 from typing import Any, Dict
-import networkx as nx
-from numpy.random import random
+import doctest
+import python_ta
 import numpy as np
+import networkx as nx
 import matplotlib.pyplot as plt
 
-# I used ex3_part2.py for reference
+
 class _Vertex:
-    """A vertex in a music graph, used to represent a song.
+    """A class representing a song vertex in the graph.
 
-    Instance Attributes:
-        - item: The song name or unique ID.
-        - neighbours: Dictionary mapping neighboring songs to similarity score (edge weight).
-
-    Representation Invariants:
-        - self not in self.neighbours
+    >>> v1 = _Vertex('Song A', [0.2, 0.4])
+    >>> v2 = _Vertex('Song B', [0.1, 0.5])
+    >>> round(v1.similarity_score(v2), 2)
+    0.22
+    >>> v1.add_edge(v2, 0.22)
+    >>> v2.item in v1.neighbours
+    True
     """
+
     item: Any
-    values: list
-    neighbours: dict[_Vertex, float]
+    values: list[float]
+    neighbours: dict[Any, float]
 
     def __init__(self, item: Any, values: list[float]) -> None:
-        """Initialize a new song vertex."""
+        """Initialize a _Vertex with an item and its feature values."""
         self.item = item
         self.values = values
         self.neighbours = {}
 
     def add_edge(self, other: _Vertex, weight: float) -> None:
-        """Add an edge with weight to another song vertex."""
+        """Add a bidirectional edge with a weight to another vertex."""
         self.neighbours[other.item] = weight
         other.neighbours[self.item] = weight
 
-
-    def degree(self) -> int:
-        """Return the degree of this vertex (number of neighbors)."""
-        return len(self.neighbours)
-
     def similarity_score(self, other: _Vertex) -> float:
-        """Return the similarity score between this song and another song."""
-        dot_product = np.dot(self.values, other.values)
-        return dot_product
+        """Return the similarity score between this and another vertex.
+
+        >>> v1 = _Vertex('Song A', [0.2, 0.4])
+        >>> v2 = _Vertex('Song B', [0.1, 0.5])
+        >>> round(v1.similarity_score(v2), 2)
+        0.22
+        """
+        return float(np.dot(self.values, other.values))
 
 
 class MusicGraph:
-    """A graph representing songs and their similarity relations.
+    """A class representing a music similarity graph.
 
-    Vertices are songs, and edges represent similarity between songs.
+    >>> graph = MusicGraph()
+    >>> graph.add_vertex('Song A', [0.2, 0.4])
+    >>> graph.add_vertex('Song B', [0.1, 0.5])
+    >>> graph.add_edge('Song A', 'Song B', 0.22)
+    >>> round(graph.get_similarity_score('Song A', 'Song B'), 2)
+    0.22
+    >>> graph.recommend_songs('Song A')
+    ['Song B']
     """
+
     _vertices: Dict[Any, _Vertex]
 
     def __init__(self) -> None:
         """Initialize an empty music graph."""
         self._vertices = {}
 
-    def add_vertex(self, item: Any, values) -> None:
-        """Add a song vertex to the graph.
-
-        Do nothing if the song is already present.
-        """
+    def add_vertex(self, item: Any, values: list[float]) -> None:
+        """Add a song to the graph."""
         if item not in self._vertices:
             self._vertices[item] = _Vertex(item, values)
 
     def add_edge(self, item1: Any, item2: Any, weight: float) -> None:
-        """Add a weighted edge (similarity score) between two songs.
-
-        Preconditions:
-            - item1 != item2
-        """
+        """Add an edge between two songs with the given weight."""
         if item1 in self._vertices and item2 in self._vertices:
-            v1, v2 = self._vertices[item1], self._vertices[item2]
-            v1.add_edge(v2, weight)
-            v2.add_edge(v1, weight)
-        else:
-            raise ValueError("One or both songs not found in the graph.")
+            self._vertices[item1].add_edge(self._vertices[item2], weight)
 
-    def get_similarity_score(self, song1: Any, song2: Any) -> float:
+    def get_similarity_score(self, item1: Any, item2: Any) -> float:
         """Return the similarity score between two songs.
 
-        Raise a ValueError if either song is not in the graph.
+        >>> graph = MusicGraph()
+        >>> graph.add_vertex('Song A', [0.2, 0.4])
+        >>> graph.add_vertex('Song B', [0.1, 0.5])
+        >>> round(graph.get_similarity_score('Song A', 'Song B'), 2)
+        0.22
         """
-        if song1 in self._vertices and song2 in self._vertices:
-            return self._vertices[song1].similarity_score(self._vertices[song2])
-        else:
-            raise ValueError("One or both songs not found in graph.")
+        if item1 in self._vertices and item2 in self._vertices:
+            return self._vertices[item1].similarity_score(self._vertices[item2])
+        raise ValueError("Song(s) not found in graph.")
 
-    def recommend_songs(self, song: Any, limit: int = 5) -> list[_Vertex]:
-        """Recommend 5 songs similar to the given song.
-
-        Returns a list of song titles sorted in descending order of similarity.
-        """
-        if song not in self._vertices:
+    def recommend_songs(self, item: Any, limit: int = 5) -> list[str]:
+        """Return up to 'limit' most similar songs to the given song."""
+        if item not in self._vertices:
             raise ValueError("Song not found in graph.")
 
-        vertex = self._vertices[song]
-        sorted_neighbors = sorted(vertex.neighbours.items(),
-                              key=lambda x: (-vertex.neighbours[x[0]], x[0]))
+        neighbors = self._vertices[item].neighbours.items()
+        sorted_neighbors = sorted(neighbors, key=lambda x: -x[1])
+        return [song for song, _ in sorted_neighbors][:limit]
 
-        recommendations = [neighbor for neighbor, _ in sorted_neighbors if neighbor != song][:limit]
-        return recommendations
-
-
-    def to_networkx(self, max_vertices: int = 5000) -> nx.Graph:
-        """Convert this graph to a NetworkX graph for visualization.
-
-        max_vertices limits the number of nodes for large graphs.
-        """
+    def to_networkx(self) -> nx.Graph:
+        """Convert the music graph to a NetworkX graph."""
         graph_nx = nx.Graph()
-        count = 0
-
-        for vertex in self._vertices.values():
-            if count >= max_vertices:
-                break
-            graph_nx.add_node(vertex.item)
-            count += 1
-
+        for item, vertex in self._vertices.items():
+            graph_nx.add_node(item)
             for neighbor, weight in vertex.neighbours.items():
-                if graph_nx.number_of_nodes() >= max_vertices:
-                    break
-                if not graph_nx.has_edge(vertex.item, neighbor.item):
-                    graph_nx.add_edge(vertex.item, neighbor.item, weight=weight)
-
+                graph_nx.add_edge(item, neighbor, weight=weight)
         return graph_nx
 
-    def show_graph(self, max_vertices: int = 5000) -> None:
-        """Display the song similarity graph using NetworkX and Matplotlib."""
-        nx_graph = self.to_networkx(max_vertices)
+    def get_figure(self, focus_song: str = None, limit: int = 10) -> plt.Figure:
+        """Return a matplotlib Figure object showing the similarity graph.
 
-        plt.figure(figsize=(10, 6))
-        nx.draw(nx_graph, with_labels=True, node_color="lightblue", edge_color="gray",
-                node_size=3000, font_size=10)
-        plt.show()
+        If focus_song is provided, only the song and its top 'limit' neighbors are shown.
+        """
+        graph_nx = self.to_networkx()
+
+        if focus_song and focus_song in graph_nx:
+            neighbors_with_weights = [(n, graph_nx[focus_song][n]['weight']) for n in graph_nx.neighbors(focus_song)]
+            top_neighbors = sorted(neighbors_with_weights, key=lambda x: -x[1])[:limit]
+            sub_nodes = [focus_song] + [n for n, _ in top_neighbors]
+            graph_nx = graph_nx.subgraph(sub_nodes)
+
+        pos = nx.spring_layout(graph_nx, seed=42)
+        fig, ax = plt.subplots(figsize=(7, 5), dpi=100)
+
+        node_colors = []
+        node_sizes = []
+        for node in graph_nx.nodes:
+            if node == focus_song:
+                node_colors.append("red")
+                node_sizes.append(600)
+            else:
+                node_colors.append("#1DB954")
+                node_sizes.append(300)
+
+        nx.draw_networkx_nodes(graph_nx, pos, ax=ax, node_color=node_colors, node_size=node_sizes)
+        nx.draw_networkx_edges(graph_nx, pos, ax=ax, edge_color="gray", alpha=0.5)
+        nx.draw_networkx_labels(graph_nx, pos, ax=ax, font_size=8, font_color="black")
+
+        ax.set_title("Song Similarity Graph", fontsize=14)
+        ax.axis("off")
+
+        return fig
+
+    # I used Chat GPT for the get_figure method.
+
+
+if __name__ == '__main__':
+    doctest.testmod()
+
+    python_ta.check_all(config={
+        'extra-imports': ['numpy', 'networkx', 'matplotlib.pyplot'],
+        'allowed-io': [],
+        'max-line-length': 120
+    })
