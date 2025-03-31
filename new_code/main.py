@@ -1,114 +1,112 @@
+"""main.py
+
+This module defines the MusicRecommender class, which provides functionality for building a graph of songs
+based on audio features and generating music recommendations using song similarity within a genre.
+"""
+
 import pandas as pd
-import numpy as np
 from music_graph import MusicGraph
-import music_graph
 
 
 class MusicRecommender:
-    """
-    A class to manage music recommendations based on genre and song similarity.
+    """A recommender system that builds a music graph and provides recommendations based on similarity.
 
+    This class reads a dataset of songs, normalizes the features, and provides methods
+    to build a graph and recommend similar songs based on a given input.
     Instance Attributes:
-        - df: The original dataset of songs
-        - normalized_df: Normalized version of the dataset
+    - df: The original pandas DataFrame containing all songs and features from the dataset.
+    - normalized_df: A normalized copy of df with selected columns used for similarity comparison.
+    - music_graph: A MusicGraph object representing the similarity graph of songs in a genre,
+      or None if the graph has not been built yet.
     """
 
-    def __init__(self, dataset: str):
-        """
-        Initialize the music recommender with a dataset.
-        """
-        self.df = pd.read_csv(dataset)
+    df: pd.DataFrame
+    normalized_df: pd.DataFrame
+    music_graph: MusicGraph | None
 
-        columns = ["artists", "track_name", "danceability", "energy", "speechiness",
-                   "acousticness", "instrumentalness", "liveness", "valence", "tempo", "track_genre"]
+    def __init__(self, dataset_path: str) -> None:
+        """Initialize the recommender system with the dataset located at dataset_path."""
+        self.df = pd.read_csv(dataset_path)
+        self.music_graph = None
 
-        self.normalized_df = self.df[columns].copy()
+        column_names = ["artists", "track_name", "danceability", "energy", "speechiness",
+                        "acousticness", "instrumentalness", "liveness", "valence", "tempo", "track_genre"]
 
+        self.normalized_df = self.df[column_names].copy()
         numerical_cols = ["danceability", "energy", "speechiness",
                           "acousticness", "instrumentalness", "liveness", "valence", "tempo"]
 
-        self.normalized_df[numerical_cols] = (self.normalized_df[numerical_cols] - self.normalized_df[
-            numerical_cols].min()) / \
-                                             (self.normalized_df[numerical_cols].max() - self.normalized_df[
-                                                 numerical_cols].min())
+        self.normalized_df[numerical_cols] = (
+            self.normalized_df[numerical_cols] - self.normalized_df[numerical_cols].min()
+        ) / (
+            self.normalized_df[numerical_cols].max() - self.normalized_df[numerical_cols].min()
+        )
 
-        self.normalized_df = self.normalized_df.dropna()
+        self.normalized_df.dropna(inplace=True)
 
-    def find_song_genre(self, song_name: str, song_artist: str) -> str:
+    def find_song_genre(self, song_name: str, artist_name: str) -> str | None:
+        """Return the genre of the specified song and artist, or None if not found.
+
+        This function is designed to be called programmatically, not as a doctest.
         """
-        Find the genre of a given song.
-
-        Precondition:
-        - Song must be in self.df
-        """
-        for index, row in self.df.iterrows():
-            if row["track_name"] == song_name and row["artists"] == song_artist:
-                print(row["track_genre"])
+        for _, row in self.df.iterrows():
+            if row["track_name"] == song_name and row["artists"] == artist_name:
                 return row["track_genre"]
         return None
 
+    def create_genre_graph(self, genre_name: str) -> MusicGraph:
+        """Return a MusicGraph with songs from the specified genre.
 
-
-    def create_genre_graph(self, genre: str) -> MusicGraph:
+        This function is designed to be called programmatically.
         """
-        Create a music graph with songs of a specific genre.
+        genre_songs = self.normalized_df[self.normalized_df["track_genre"] == genre_name]
+        graph = MusicGraph()
+
+        for _, row in genre_songs.iterrows():
+            features = row[["danceability", "energy", "speechiness",
+                            "acousticness", "instrumentalness", "liveness", "valence", "tempo"]].values
+            graph.add_vertex(row["track_name"], features)
+
+        song_list = genre_songs["track_name"].tolist()
+        for i in range(len(song_list)):
+            for j in range(i + 1, len(song_list)):
+                sim = graph.get_similarity_score(song_list[i], song_list[j])
+                if sim > 0.7:
+                    graph.add_edge(song_list[i], song_list[j], sim)
+
+        return graph
+
+    def get_recommendations(self, song_name: str, artist_name: str, limit: int = 5) -> list[str] | str:
+        """Return a list of recommended songs, or a message if input is invalid.
+
+        This function is designed to be called programmatically.
         """
-        genre_songs = self.normalized_df[self.normalized_df["track_genre"] == genre]
-
-        g = MusicGraph()
-
-        for index, row in genre_songs.iterrows():
-            v = row[["danceability", "energy", "speechiness",
-                     "acousticness", "instrumentalness",
-                     "liveness", "valence", "tempo"]].values
-
-            g.add_vertex(row["track_name"], v)
-
-        songs = genre_songs["track_name"].tolist()
-
-        for i in range(len(songs)):
-            for j in range(i + 1, len(songs)):
-                song1_title = songs[i]
-                song2_title = songs[j]
-
-                similarity = g.get_similarity_score(song1_title, song2_title)
-
-                if similarity > 0.7:
-                    g.add_edge(song1_title, song2_title, similarity)
-
-        return g
-    def get_recommendations(self, song_name: str, song_artist: str, limit: int = 5) -> list[str]:
-        """
-        Get song recommendations based on a given song and artist
-        """
-        genre = self.find_song_genre(song_name, song_artist)
-        if genre == None:
+        genre_name = self.find_song_genre(song_name, artist_name)
+        if genre_name is None:
             return "Invalid Song Input"
 
-        genre_graph = self.create_genre_graph(genre)
-
-        recommendations = genre_graph.recommend_songs(song_name, limit)
-
-        return recommendations
+        self.music_graph = self.create_genre_graph(genre_name)
+        return self.music_graph.recommend_songs(song_name, limit)
 
 
 if __name__ == "__main__":
+    # Prompt user and run the recommender
+    input_song = input("Enter song: ")
+    input_artist = input("Enter artist: ")
     recommender = MusicRecommender("dataset.csv")
-
-    user_song = input("Enter your song: ")
-    user_artist = input("Enter the artist: ")
-    print(recommender.get_recommendations(user_song, user_artist))
-
-    if genre is not None:
-        genre_graph = recommender.create_genre_graph(genre)
-        nx_graph = genre_graph.to_networkx()
-
-        print("Nodes:", list(nx_graph.nodes))
-        print("Edges:", list(nx_graph.edges))
-
-        genre_graph.show_graph()
-        
+    found_genre = recommender.find_song_genre(input_song, input_artist)
+    if found_genre is None:
+        print("Invalid Song Input")
     else:
-        raise ValueError("Song not found in dataset")
+        print(f"Genre: {found_genre}")
+        top_recs = recommender.get_recommendations(input_song, input_artist)
+        print("Top Recommendations:")
+        for result in top_recs:
+            print(f"- {result}")
 
-
+    import python_ta
+    python_ta.check_all(config={
+        'extra-imports': ['pandas', 'music_graph'],
+        'allowed-io': ['__main__'],
+        'max-line-length': 120
+    })
