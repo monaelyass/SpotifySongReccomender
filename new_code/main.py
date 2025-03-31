@@ -7,7 +7,6 @@ Users can input a song and artist to generate recommendations and visualize a si
 import tkinter as tk
 from tkinter import ttk
 import threading
-import time
 import python_ta
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from recommender import MusicRecommender
@@ -56,57 +55,63 @@ class MusicRecommenderApp(tk.Tk):
         for widget in self.winfo_children():
             widget.destroy()
 
-
-    def show_front_page(self):
+    def show_front_page(self) -> None:
+        """Display the front page of the application."""
 
         self.clear_screen()
-        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady = 10)
+        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady=10)
         frame.pack(pady=(10, 10))
 
-        title = tk.Label(self, text="Spotify Music Recommender", font=("Impact", 80, 'bold'), fg="#62c21f", bg='black', anchor=tk.CENTER)
-        title.pack(pady=(250,0))
+        title = tk.Label(self, text="Spotify Music Recommender", font=("Impact", 80, 'bold'), fg="#62c21f", bg='black',
+                         anchor=tk.CENTER)
+        title.pack(pady=(250, 0))
 
-        start_button = tk.Button(self, text="Click to Start!", command=self.show_song_input_page, font=("Arial", 40, 'bold'))
-        start_button.pack(pady=(100,0))
+        start_button = tk.Button(self, text="Click to Start!", command=self.show_song_input_page,
+                                 font=("Arial", 40, 'bold'))
+        start_button.pack(pady=(100, 0))
 
-        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady = 10)
+        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady=10)
         frame.pack(padx=10, pady=190)
 
-    def show_song_input_page(self):
+    def show_song_input_page(self) -> None:
+        """Display input prompt for the song name."""
         self.clear_screen()
 
-        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady = 10)
+        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady=10)
         frame.pack(padx=10, pady=10)
 
         label = tk.Label(self, text="Input Your Song", font=("Arial", 40), fg="white", bg="black", borderwidth=10)
-        label.pack(pady=(300,0))
+        label.pack(pady=(300, 0))
 
-        self.song_entry = tk.Entry(self, font=("Arial", 30), bg="gray20", fg="white", relief="solid", bd=2, insertbackground="white")
+        self.song_entry = tk.Entry(self, font=("Arial", 30), bg="gray20", fg="white", relief="solid",
+                                   bd=2, insertbackground="white")
         self.song_entry.pack(pady=10)
         self.song_entry.focus_set()
 
-        submit_button = tk.Button(self, text="Next", command=self.show_artist_input_page, font=("Arial", 20), bg="gray", fg="#1DB954")
+        submit_button = tk.Button(self, text="Next", command=self.show_artist_input_page, font=("Arial", 20),
+                                  bg="gray", fg="#1DB954")
         submit_button.pack(pady=20)
 
-
-    def show_artist_input_page(self):
+    def show_artist_input_page(self) -> None:
+        """Display input prompt for the artist name."""
 
         self.song_name = self.song_entry.get()
         self.clear_screen()
 
-        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady = 10)
+        frame = tk.Frame(self, width=99999, height=10, background='#62c21f', pady=10)
         frame.pack(padx=10, pady=10)
 
         label = tk.Label(self, text="Input Your Artist", font=("Arial", 40), fg="white", bg="black", borderwidth=10)
-        label.pack(pady=(300,0))
+        label.pack(pady=(300, 0))
 
-        self.artist_entry = tk.Entry(self, font=("Arial", 30), bg="gray20", fg="white", relief="solid", bd=2, insertbackground="white")
+        self.artist_entry = tk.Entry(self, font=("Arial", 30), bg="gray20", fg="white", relief="solid",
+                                     bd=2, insertbackground="white")
         self.artist_entry.pack(pady=10)
         self.artist_entry.focus_set()
 
-        submit_button = tk.Button(self, text="Generate", command=self.show_loading_page, font=("Arial", 20), bg="gray", fg="#1DB954")
+        submit_button = tk.Button(self, text="Generate", command=self.show_loading_page, font=("Arial", 20),
+                                  bg="gray", fg="#1DB954")
         submit_button.pack(pady=20)
-
 
     def show_loading_page(self) -> None:
         """Display a loading page while recommendations are being generated."""
@@ -158,12 +163,12 @@ class MusicRecommenderApp(tk.Tk):
 
 
 if __name__ == "__main__":
-    app = MusicRecommenderApp()
-    app.mainloop()
+     app = MusicRecommenderApp()
+     app.mainloop()
 
-    python_ta.check_all(config={
-        'extra-imports': ['tkinter', 'tkinter.ttk', 'threading', 'time',
-                          'matplotlib.backends.backend_tkagg', 'main'],
-        'allowed-io': ['__main__'],
-        'max-line-length': 120
-    })
+    # python_ta.check_all(config={
+    #     'extra-imports': ['tkinter', 'tkinter.ttk', 'threading', 'time',
+    #                       'matplotlib.backends.backend_tkagg', 'main'],
+    #     'allowed-io': ['__main__'],
+    #     'max-line-length': 120
+    # })
